@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>여가활동 현황</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-color: #f7fafc;
+        }
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 2rem;
+            background-color: #ffffff;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .bar:hover {
+            opacity: 0.8;
+            cursor: pointer;
+        }
+        .tooltip {
+            position: absolute;
+            text-align: center;
+            padding: 8px;
+            font: 12px sans-serif;
+            background: #333;
+            color: #fff;
+            border-radius: 8px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .bar-label {
+            font-size: 14px;
+            font-weight: bold;
+            fill: #fff;
+            text-anchor: middle;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div class="container text-center">
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">주요 여가활동 현황</h1>
+        <p class="text-gray-600 mb-8">취미로 많이 즐기는 여가활동의 상대적 비율을 시각화했습니다.</p>
+        <div id="chart-container" class="rounded-lg shadow-inner"></div>
+    </div>
+
+    <script>
+        // 변수 충돌을 막기 위해 모든 D3.js 관련 코드를 함수 내부에 둡니다.
+        function drawChart() {
+            // Sample data for leisure activities (in a real app, this would come from an API)
+            const data = [
+                { activity: "TV 시청/OTT", value: 35 },
+                { activity: "게임", value: 25 },
+                { activity: "산책/등산", value: 18 },
+                { activity: "운동", value: 15 },
+                { activity: "요리/베이킹", value: 12 },
+                { activity: "독서", value: 10 },
+                { activity: "음악 감상", value: 8 },
+                { activity: "여행/외출", value: 7 },
+            ];
+
+            const margin = { top: 40, right: 30, bottom: 80, left: 60 };
+            const width = 800 - margin.left - margin.right;
+            const height = 500 - margin.top - margin.bottom;
+
+            // Select the chart container and create the SVG element
+            const svg = d3.select("#chart-container")
+                .append("svg")
+                .attr("viewBox", `0 0 ${width + margin.left + margin.right} ${height + margin.top + margin.bottom}`)
+                .attr("preserveAspectRatio", "xMinYMin meet")
+                .append("g")
+                .attr("transform", `translate(${margin.left}, ${margin.top})`);
+
+            // Create the scales for x and y axes
+            const x = d3.scaleBand()
+                .domain(data.map(d => d.activity))
+                .range([0, width])
+                .padding(0.3);
+
+            const y = d3.scaleLinear()
+                .domain([0, d3.max(data, d => d.value) + 5])
+                .range([height, 0]);
+
+            // Create and append the x-axis
+            svg.append("g")
+                .attr("transform", `translate(0, ${height})`)
+                .call(d3.axisBottom(x))
+                .selectAll("text")
+                .attr("transform", "translate(-10, 0)rotate(-45)")
+                .style("text-anchor", "end")
+                .style("font-size", "14px");
+
+            // Create and append the y-axis
+            svg.append("g")
+                .call(d3.axisLeft(y).ticks(5).tickSizeOuter(0));
+
+            // Create and append the bars
+            svg.selectAll(".bar")
+                .data(data)
+                .enter()
+                .append("rect")
+                .attr("class", "bar")
+                .attr("x", d => x(d.activity))
+                .attr("y", d => y(d.value))
+                .attr("width", x.bandwidth())
+                .attr("height", d => height - y(d.value))
+                .attr("fill", "#3b82f6")
+                .attr("rx", 8) // Add rounded corners to bars
+                .attr("ry", 8);
+
+            // Add labels to the bars
+            svg.selectAll(".bar-label")
+                .data(data)
+                .enter()
+                .append("text")
+                .attr("class", "bar-label")
+                .attr("x", d => x(d.activity) + x.bandwidth() / 2)
+                .attr("y", d => y(d.value) - 5)
+                .text(d => `${d.value}%`)
+                .attr("fill", "#000")
+                .attr("text-anchor", "middle");
+        }
+
+        // 페이지 로드 후 차트를 그리는 함수를 호출합니다.
+        window.onload = drawChart;
+    </script>
+</body>
+</html>
+v
